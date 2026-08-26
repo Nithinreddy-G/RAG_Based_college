@@ -1,0 +1,48 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+server/.env
+client/.env
+client/.env.*
+!client/.env.example
+
+# Python caches and environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+server/.mypy_cache/
+
+# Node dependencies and build output
+node_modules/
+client/node_modules/
+client/dist/
+client/.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local databases and vector-store state
+*.db
+*.sqlite
+*.sqlite3
+chroma_db/
+server/chroma_db/
+
+# Runtime uploads and logs
+uploads/
+server/uploads/
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
