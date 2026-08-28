@@ -281,38 +281,38 @@ def seed_all():
 
     try:
         # 2. Seed Admin User
-        admin_email = "admin@college.edu"
+        admin_email = settings.ADMIN_EMAIL.strip().lower()
         admin = db.query(User).filter(User.email == admin_email).first()
         if not admin:
             admin = User(
                 name="System Administrator",
                 email=admin_email,
-                passwordHash=auth_service.get_password_hash("Admin@12345"),
+                passwordHash=auth_service.get_password_hash(settings.ADMIN_PASSWORD),
                 role="admin",
                 createdAt=datetime.now(timezone.utc)
             )
             db.add(admin)
             db.commit()
             db.refresh(admin)
-            print(f"[+] Admin account created: {admin_email} / Admin@12345")
+            print(f"[+] Admin account created: {admin_email}")
         else:
             print(f"[*] Admin account ready: {admin_email}")
 
         # 3. Seed Student User
-        student_email = "student@college.edu"
+        student_email = settings.STUDENT_EMAIL.strip().lower()
         student = db.query(User).filter(User.email == student_email).first()
         if not student:
             student = User(
                 name="Alex Johnson",
                 email=student_email,
-                passwordHash=auth_service.get_password_hash("Student@12345"),
+                passwordHash=auth_service.get_password_hash(settings.STUDENT_PASSWORD),
                 role="student",
                 createdAt=datetime.now(timezone.utc)
             )
             db.add(student)
             db.commit()
             db.refresh(student)
-            print(f"[+] Student account created: {student_email} / Student@12345")
+            print(f"[+] Student account created: {student_email}")
         else:
             print(f"[*] Student account ready: {student_email}")
 

@@ -1,5 +1,7 @@
 import os
+import secrets
 from typing import List
+from pydantic import model_validator
 from pydantic_settings import BaseSettings
 
 # Absolute paths anchored to server directory
@@ -28,9 +30,13 @@ class Settings(BaseSettings):
     PORT: int = 8000
 
     # Auth
-    SECRET_KEY: str = "college-rag-secret-key-change-in-production-super-secure"
+    SECRET_KEY: str = ""
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440  # 24 hours
+    ADMIN_EMAIL: str = "admin@college.edu"
+    ADMIN_PASSWORD: str = "Admin@12345"
+    STUDENT_EMAIL: str = "student@college.edu"
+    STUDENT_PASSWORD: str = "Student@12345"
 
     # Database
     DATABASE_URL: str = default_db_url
@@ -63,6 +69,14 @@ class Settings(BaseSettings):
     @property
     def allowed_extensions_list(self) -> List[str]:
         return [ext.strip().lower() for ext in self.ALLOWED_EXTENSIONS.split(",") if ext.strip()]
+
+    @model_validator(mode="after")
+    def ensure_secret_key(self):
+        if self.DATABASE_URL.startswith("postgres://"):
+            self.DATABASE_URL = self.DATABASE_URL.replace("postgres://", "postgresql://", 1)
+        if not self.SECRET_KEY or "change-in-production" in self.SECRET_KEY:
+            self.SECRET_KEY = secrets.token_urlsafe(32)
+        return self
 
     class Config:
         env_file = os.path.join(SERVER_DIR, ".env")
