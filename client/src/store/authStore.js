@@ -72,7 +72,12 @@ export const useAuthStore = create((set, get) => ({
       localStorage.setItem('user', JSON.stringify(response.data));
       set({ user: response.data, isAuthenticated: true });
     } catch (err) {
-      get().logout();
+      if (err.response?.status === 401) {
+        get().logout();
+        return;
+      }
+
+      console.error('Failed to validate the current session:', err);
     }
   },
 
