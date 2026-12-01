@@ -83,13 +83,7 @@ Verify it in a browser at `https://campusiq-api.onrender.com/api/health`.
 2. Set **Framework Preset** to `Vite`.
 3. Set **Build Command** to `npm run build`.
 4. Set **Output Directory** to `dist`.
-5. Add this Vercel environment variable:
-
-```text
-VITE_API_URL=https://campusiq-api.onrender.com/api
-```
-
-The `/api` suffix is required because the frontend calls paths such as `/auth/login` relative to this base URL. Redeploy after adding or changing the variable.
+5. Confirm `client/vercel.json` forwards `/api/*` requests to the deployed Render backend. The frontend calls `/api` on the same origin, avoiding browser CORS preflights. Update the rewrite destination if the Render service URL changes.
 
 ## 5. First production setup
 
@@ -104,9 +98,9 @@ Do not rely on the local SQLite database, local `uploads/` directory, or local `
 
 ## 6. Troubleshooting
 
-- **Frontend cannot reach the API:** confirm `VITE_API_URL` is the exact Render URL ending in `/api`, then redeploy Vercel.
+- **Frontend cannot reach the API:** confirm the `/api/:path*` rewrite in `client/vercel.json` points to the correct Render URL, then redeploy Vercel.
 - **Intermittent question failures on Render:** free instances can spin down while idle. The frontend retries temporary 503 chat responses; use an always-on Render instance to avoid cold starts.
-- **CORS errors:** add the Vercel domain to the backend CORS allowlist if the backend is changed from its current permissive configuration.
+- **CORS errors:** Vercel forwards API requests server-side, so browser requests are same-origin. For direct calls to the Render API from another origin, configure that origin in the backend CORS settings.
 - **Render health check fails:** inspect the Render logs and confirm the start command runs from the `server` root directory.
 - **Answers disappear after restart:** configure the persistent disk paths above and re-index the documents.
 - **Slow first request:** Sentence Transformers downloads and loads the embedding model during startup; allow the service time to finish warming up.
