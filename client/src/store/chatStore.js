@@ -107,9 +107,13 @@ export const useChatStore = create((set, get) => ({
       const errorMsg = err.response?.data?.detail || (
         status === 404
           ? 'The chat API was not found (404). Please check the backend deployment and API URL.'
+          : status === 429
+            ? 'The AI service is receiving too many requests. Please wait a moment and try again.'
           : status === 502 || status === 503 || status === 504
             ? 'The AI service is temporarily unavailable. Please wait a moment and try again.'
-            : 'Failed to retrieve answer. Please try again.'
+            : status
+              ? `The AI service returned HTTP ${status}. Please try again.`
+              : 'Unable to reach the AI service. Check your connection and try again.'
       );
       // Mark failed message
       set((state) => ({
