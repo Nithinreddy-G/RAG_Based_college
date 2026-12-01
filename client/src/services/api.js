@@ -7,6 +7,27 @@ const api = axios.create({
   },
 });
 
+const chatRetryDelays = [3000, 6000, 12000];
+const transientStatuses = new Set([503]);
+
+const sendChatMessage = async (data) => {
+  let attempt = 0;
+
+  while (true) {
+    try {
+      return await api.post('/chat', data);
+    } catch (error) {
+      const delay = chatRetryDelays[attempt];
+      if (!delay || !transientStatuses.has(error.response?.status)) {
+        throw error;
+      }
+
+      attempt += 1;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+};
+
 // Interceptor to attach JWT token
 api.interceptors.request.use(
   (config) => {
@@ -59,7 +80,7 @@ export const documentApi = {
 };
 
 export const chatApi = {
-  sendMessage: (data) => api.post('/chat', data),
+  sendMessage: sendChatMessage,
   getConversations: () => api.get('/chat/conversations'),
   getConversation: (id) => api.get(`/chat/conversations/${id}`),
   deleteConversation: (id) => api.delete(`/chat/conversations/${id}`),

@@ -105,6 +105,7 @@ Do not rely on the local SQLite database, local `uploads/` directory, or local `
 ## 6. Troubleshooting
 
 - **Frontend cannot reach the API:** confirm `VITE_API_URL` is the exact Render URL ending in `/api`, then redeploy Vercel.
+- **Intermittent question failures on Render:** free instances can spin down while idle. The frontend retries temporary 503 chat responses; use an always-on Render instance to avoid cold starts.
 - **CORS errors:** add the Vercel domain to the backend CORS allowlist if the backend is changed from its current permissive configuration.
 - **Render health check fails:** inspect the Render logs and confirm the start command runs from the `server` root directory.
 - **Answers disappear after restart:** configure the persistent disk paths above and re-index the documents.

@@ -103,8 +103,14 @@ export const useChatStore = create((set, get) => ({
       // Refresh conversations list in background
       get().fetchConversations();
     } catch (err) {
-      const errorMsg =
-        err.response?.data?.detail || 'Failed to retrieve answer. Please try again.';
+      const status = err.response?.status;
+      const errorMsg = err.response?.data?.detail || (
+        status === 404
+          ? 'The chat API was not found (404). Please check the backend deployment and API URL.'
+          : status === 502 || status === 503 || status === 504
+            ? 'The AI service is temporarily unavailable. Please wait a moment and try again.'
+            : 'Failed to retrieve answer. Please try again.'
+      );
       // Mark failed message
       set((state) => ({
         messages: state.messages.filter((m) => m.id !== tempUserMsg.id),
